@@ -4,7 +4,7 @@ import os
 
 class Settings:
     def __init__(self) -> None:
-        self.provider = os.getenv("LLM_PROVIDER", "mock")  # "mock" or "openai_compatible"
+        self.provider = os.getenv("LLM_PROVIDER","openai_compatible")  # "mock" or "openai_compatible"
         self.base_url = os.getenv("LLM_BASE_URL", "")       # e.g. https://api.groq.com/openai/v1
         self.api_key = os.getenv("LLM_API_KEY", "")
         self.model = os.getenv("LLM_MODEL", "")
