@@ -1,11 +1,15 @@
 package com.api_lens.backend.ai.service;
 
+import com.api_lens.backend.openApi.dto.EndpointDto;
+import com.api_lens.backend.openApi.dto.GenerateRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class AiServiceClient {
@@ -22,6 +26,17 @@ public class AiServiceClient {
                 .uri("/internal/v1/health")
                 .retrieve()
                 .body(new ParameterizedTypeReference<Map<String, String>>() {});
+    }
+
+    public String resAiService(EndpointDto endpointDto){
+        GenerateRequest request=new GenerateRequest(
+                "1",
+                UUID.randomUUID().toString(),
+                endpointDto
+        );
+        System.out.println(request);
+        return restClient.post().uri("/internal/v1/generate").contentType(MediaType.APPLICATION_JSON).
+                body(request).retrieve().requiredBody(String.class);
     }
 
 
