@@ -2,10 +2,7 @@ package com.api_lens.backend.ai.controller;
 
 import com.api_lens.backend.ai.service.AiServiceClient;
 import com.api_lens.backend.openApi.dto.EndpointDto;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
@@ -23,7 +20,7 @@ public class AiServiceController {
     }
 
     @PostMapping("/generate")
-    public String summary(EndpointDto dto){
+    public String summary(@RequestBody EndpointDto dto){
         return aiServiceClient.resAiService(dto);
     }
 }

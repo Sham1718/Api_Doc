@@ -2,12 +2,16 @@ package com.api_lens.backend.ai.service;
 
 import com.api_lens.backend.openApi.dto.EndpointDto;
 import com.api_lens.backend.openApi.dto.GenerateRequest;
+import com.api_lens.backend.openApi.dto.OperationFact;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.net.http.HttpClient;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -15,11 +19,13 @@ import java.util.UUID;
 public class AiServiceClient {
     private final RestClient restClient;
 
+    HttpClient http= HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
+
 
     public AiServiceClient(RestClient.Builder builder,
                            @Value("${AI.SERVICE.BASE_URL}") String baseUrl) {
 
-        this.restClient = builder.baseUrl(baseUrl).build();
+        this.restClient = builder.baseUrl(baseUrl).requestFactory(new JdkClientHttpRequestFactory(http)).build();
     }
     public Map<String,String> health(){
         return restClient.get()
@@ -32,8 +38,10 @@ public class AiServiceClient {
         GenerateRequest request=new GenerateRequest(
                 "1",
                 UUID.randomUUID().toString(),
-                endpointDto
+                new OperationFact(endpointDto.getHttpMethod(),endpointDto.getPath(),endpointDto.getSummary(),
+                        List.of(),List.of())
         );
+        System.out.println(endpointDto);
         System.out.println(request);
         return restClient.post().uri("/internal/v1/generate").contentType(MediaType.APPLICATION_JSON).
                 body(request).retrieve().requiredBody(String.class);

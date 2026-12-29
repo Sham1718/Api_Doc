@@ -10,5 +10,5 @@ import lombok.NoArgsConstructor;
 public class GenerateRequest {
     private String contractVersion;
     private String requestId;
-    private EndpointDto dto;
+    private OperationFact operation;
 }
