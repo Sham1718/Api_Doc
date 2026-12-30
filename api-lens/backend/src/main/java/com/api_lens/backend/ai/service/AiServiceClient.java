@@ -39,7 +39,7 @@ public class AiServiceClient {
                 "1",
                 UUID.randomUUID().toString(),
                 new OperationFact(endpointDto.getHttpMethod(),endpointDto.getPath(),endpointDto.getSummary(),
-                        List.of(),List.of())
+                        endpointDto.getParameters(),endpointDto.getResponse())
         );
         System.out.println(endpointDto);
         System.out.println(request);

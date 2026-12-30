@@ -61,12 +61,15 @@ public class SpecificationService {
 
     private List<EndpointDto> getEndpoints(OpenAPI api){
         Paths paths=api.getPaths();
-        List<EndpointDto> endpointDtos=new ArrayList<>();
+        List<EndpointDto> endpoints=new ArrayList<>();
+
+
 
         if(paths!=null){
             for(Map.Entry<String , PathItem> pathItemEntry: paths.entrySet()){
                 String path=pathItemEntry.getKey();
                 PathItem pathItem=pathItemEntry.getValue();
+
 
                 Map<PathItem.HttpMethod,Operation> operationMap =pathItem.readOperationsMap();
                 for (Map.Entry<PathItem.HttpMethod, Operation> operationEntry : operationMap.entrySet()){
@@ -78,12 +81,29 @@ public class SpecificationService {
                     dto.setHttpMethod(method);
                     dto.setOperationId(operation.getOperationId());
                     dto.setSummary(operation.getSummary());
+                    String base="#/paths"+path.replace("~","~0")+"/"
+                            +method.toLowerCase();
+                    List<ParameterFact> parameterFacts=new ArrayList<>();
+                    if (operation.getParameters()!=null){
+                        for (int i = 0; i < operation.getParameters().size(); i++) {
+                            var p=operation.getParameters().get(i);
+                            parameterFacts.add(new ParameterFact(p.getName(),p.getIn()
+                                    ,Boolean.TRUE.equals(p.getRequired()),base+"/parametwer/"+i));
 
-                    endpointDtos.add(dto);
+                        }
+                    }
+                    List<ResponseFact> response=new ArrayList<>();
+                    if (operation.getResponses()!=null){
+                        operation.getResponses().forEach((code,r)->response.
+                                add(new ResponseFact(code,r.getDescription(),base+"/responses/"+code)));
+                    }
+                    dto.setParameters(parameterFacts);
+                    dto.setResponse(response);
+                    endpoints.add(dto);
                 }
             };
         }
-        return pathStore.storeEndPoint(endpointDtos);
+        return pathStore.storeEndPoint(endpoints);
     }
     //specification/: version policy, Swagger Parser adapter, parse result, diagnostics.
     //export/: Markdown renderer and download response.

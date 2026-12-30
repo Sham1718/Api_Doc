@@ -9,9 +9,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class PathStore {
     ConcurrentHashMap<String, EndpointDto> endPoints=new ConcurrentHashMap<>();
-    public List<EndpointDto> storeEndPoint(List<EndpointDto> endpointDtos){
-//        endpointDtos.forEach(endpointDto -> System.out.println(endpointDtos));
-        return endpointDtos;
+    public List<EndpointDto> storeEndPoint(List<EndpointDto> endpoints){
+        endpoints.forEach(endpointDto -> System.out.println(endpoints));
+        return endpoints;
     }
 
 }
