@@ -1,5 +1,6 @@
 package com.api_lens.backend.openApi.service;
 
+import com.api_lens.backend.ai.service.AiServiceClient;
 import com.api_lens.backend.openApi.dto.*;
 import com.api_lens.backend.openApi.store.OpenApiStore;
 import com.api_lens.backend.openApi.store.PathStore;
@@ -9,6 +10,8 @@ import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
+import org.jspecify.annotations.Nullable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -19,15 +22,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class SpecificationService {
     private final OpenApiStore store;
     private final PathStore pathStore;
+    private final AiServiceClient serviceClient;
 
-    public SpecificationService(OpenApiStore store, PathStore pathStore) {
+    public SpecificationService(OpenApiStore store, PathStore pathStore, AiServiceClient serviceClient) {
         this.store = store;
         this.pathStore = pathStore;
+        this.serviceClient = serviceClient;
     }
 
 
@@ -81,14 +87,23 @@ public class SpecificationService {
                     dto.setHttpMethod(method);
                     dto.setOperationId(operation.getOperationId());
                     dto.setSummary(operation.getSummary());
-                    String base="#/paths"+path.replace("~","~0")+"/"
+                    String base="#/paths"+path.replace("~","~0").replace("/","~1")+"/"
                             +method.toLowerCase();
                     List<ParameterFact> parameterFacts=new ArrayList<>();
                     if (operation.getParameters()!=null){
                         for (int i = 0; i < operation.getParameters().size(); i++) {
+                            Map<String,Object>schema=new ConcurrentHashMap<>();
+
                             var p=operation.getParameters().get(i);
+                            var s=p.getSchema();
+                            if (s!=null){
+                                if (s.getType()!=null)schema.put("Type",s.getType());
+                                if (s.getDefault()!=null)schema.put("Default",s.getDefault());
+                                if (s.getFormat()!=null)schema.put("Format",s.getFormat());
+                                if (s.getMaximum()!=null)schema.put("Maximum",s.getMaximum());
+                            }
                             parameterFacts.add(new ParameterFact(p.getName(),p.getIn()
-                                    ,Boolean.TRUE.equals(p.getRequired()),base+"/parametwer/"+i));
+                                    ,Boolean.TRUE.equals(p.getRequired()),schema,p.getDescription(),base+"/parametwer/"+i));
 
                         }
                     }
@@ -104,6 +119,14 @@ public class SpecificationService {
             };
         }
         return pathStore.storeEndPoint(endpoints);
+    }
+
+    public EndpointDto getEndpoint(String id) {
+        return pathStore.getEndPoint(id);
+    }
+
+    public @Nullable String getSummary(String id) {
+        return serviceClient.resAiService(getEndpoint(id));
     }
     //specification/: version policy, Swagger Parser adapter, parse result, diagnostics.
     //export/: Markdown renderer and download response.

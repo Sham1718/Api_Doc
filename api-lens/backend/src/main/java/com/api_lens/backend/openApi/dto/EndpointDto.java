@@ -10,6 +10,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class EndpointDto {
+    private String id;
     private String path;
     private String httpMethod;
     private String operationId;

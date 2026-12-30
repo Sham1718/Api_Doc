@@ -2,6 +2,7 @@ package com.api_lens.backend.ai.service;
 
 import com.api_lens.backend.openApi.dto.EndpointDto;
 import com.api_lens.backend.openApi.dto.GenerateRequest;
+import com.api_lens.backend.openApi.dto.GenerationOptions;
 import com.api_lens.backend.openApi.dto.OperationFact;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import java.net.http.HttpClient;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -39,7 +39,8 @@ public class AiServiceClient {
                 "1",
                 UUID.randomUUID().toString(),
                 new OperationFact(endpointDto.getHttpMethod(),endpointDto.getPath(),endpointDto.getSummary(),
-                        endpointDto.getParameters(),endpointDto.getResponse())
+                        endpointDto.getParameters(),endpointDto.getResponse()),
+                new GenerationOptions("detailed for a developer new to this API",4000)
         );
         System.out.println(endpointDto);
         System.out.println(request);

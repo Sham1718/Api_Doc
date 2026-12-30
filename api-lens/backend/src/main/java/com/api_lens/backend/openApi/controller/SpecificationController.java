@@ -1,5 +1,6 @@
 package com.api_lens.backend.openApi.controller;
 
+import com.api_lens.backend.openApi.dto.EndpointDto;
 import com.api_lens.backend.openApi.dto.SpecificationSummaryDto;
 import com.api_lens.backend.openApi.service.SpecificationService;
 import org.springframework.http.ResponseEntity;
@@ -25,7 +26,16 @@ public class SpecificationController {
         if (file.isEmpty()){
             return ResponseEntity.badRequest().body("Empty file");
         }
-//        return service.uploadDoc(file);
         return ResponseEntity.ok(service.uploadDoc(file));
+    }
+
+    @GetMapping("/endPoint/{id}")
+    public ResponseEntity<EndpointDto> getEndpoint(@PathVariable String id){
+        return ResponseEntity.ok(service.getEndpoint(id));
+    }
+
+    @GetMapping("/summary/{id}")
+    public ResponseEntity<String> getSummary(@PathVariable String id){
+        return ResponseEntity.ok(service.getSummary(id));
     }
 }
