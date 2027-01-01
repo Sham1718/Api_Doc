@@ -12,3 +12,7 @@ export const upload=(file)=>{
         }
     })
 }
+
+export const getSummary=(id)=>{
+    return api.get(`api/v1/openApi/summary/${id}`);
+}
